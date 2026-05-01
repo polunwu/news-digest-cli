@@ -47,6 +47,7 @@ class Digest:
     skeptical_view: str
     community_discussion: str
     translated_title: str = ""
+    cached_at: str = ""
 
 
 def _build_system_prompt(language: str | None) -> str:

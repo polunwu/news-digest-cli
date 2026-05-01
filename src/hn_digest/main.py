@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from datetime import datetime, timezone
 
 from hn_digest import cache, config
 from hn_digest.app import HNDigestApp
@@ -26,10 +27,7 @@ async def _run_workers(store: PostStore, language: str | None) -> None:
 
 async def _digest_one(store: PostStore, post, language: str | None) -> None:
     digest = await generate_digest(post, language)
-    # print(f"\n--- Digest for: {post.title} ---")
-    # print(f"  Summary: {digest.summary}")
-    # print(f"  Skeptical View: {digest.skeptical_view}")
-    # print(f"  Community Discussion: {digest.community_discussion}")
+    digest.cached_at = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     store.update_digest(post.id, digest)
     cache.set(post.id, {
         "post_id": post.id,
@@ -42,6 +40,7 @@ async def _digest_one(store: PostStore, post, language: str | None) -> None:
             "skeptical_view": digest.skeptical_view,
             "community_discussion": digest.community_discussion,
             "translated_title": digest.translated_title,
+            "cached_at": digest.cached_at,
         },
     }, language)
 
@@ -74,6 +73,7 @@ def main() -> None:
                 skeptical_view=d.get("skeptical_view", ""),
                 community_discussion=d.get("community_discussion", ""),
                 translated_title=d.get("translated_title", ""),
+                cached_at=d.get("cached_at", ""),
             ))
 
     app = HNDigestApp(store)

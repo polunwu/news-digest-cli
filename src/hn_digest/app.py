@@ -55,7 +55,10 @@ class DetailScreen(Screen):
         lines = [f"# {e.post.title}"]
         if e.digest and e.digest.translated_title:
             lines.append(f"_{e.digest.translated_title}_")
-        lines += [f"Score: {e.post.score}  |  {e.post.url}", ""]
+        meta = f"Score: {e.post.score}  |  {e.post.url}"
+        if e.digest and e.digest.cached_at:
+            meta += f"  |  cached {e.digest.cached_at}"
+        lines += [meta, ""]
         if e.digest:
             lines += [
                 "## Summary", e.digest.summary, "",
