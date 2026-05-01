@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import httpx
 
 HN_API = "https://hacker-news.firebaseio.com/v0"
-MAX_POSTS = 10
+MAX_POSTS = 20
 MAX_COMMENTS = 30
 WINDOW_SECONDS = 48 * 3600
 

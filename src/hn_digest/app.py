@@ -76,12 +76,12 @@ class DetailScreen(Screen):
 class ListScreen(Screen):
     BINDINGS = [
         Binding("q", "app.quit", "Quit", priority=True),
-        Binding("j", "move_down", "j/↓ Down", show=False),
-        Binding("down", "move_down", "↓"),
-        Binding("k", "move_up", "k/↑ Up", show=False),
-        Binding("up", "move_up", "↑"),
+        Binding("j", "move_down", "Down", show=False),
+        Binding("down", "move_down", "Down", key_display="j/↓", priority=True),
+        Binding("k", "move_up", "Up", show=False),
+        Binding("up", "move_up", "Up", key_display="k/↑", priority=True),
         Binding("enter", "open_detail", "Open", show=False),
-        Binding("right", "open_detail", "→ Open"),
+        Binding("right", "open_detail", "Open", key_display="→/Enter", priority=True),
     ]
 
     def __init__(self, store: PostStore) -> None:
