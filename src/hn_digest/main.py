@@ -19,7 +19,7 @@ def _parse_args() -> argparse.Namespace:
 async def _run_workers(store: PostStore, language: str | None) -> None:
     tasks = []
     for entry in store.entries:
-        if entry.status != Status.CACHED or language:
+        if entry.status != Status.CACHED:
             tasks.append(_digest_one(store, entry.post, language))
     await asyncio.gather(*tasks)
 
@@ -41,8 +41,9 @@ async def _digest_one(store: PostStore, post, language: str | None) -> None:
             "summary": digest.summary,
             "skeptical_view": digest.skeptical_view,
             "community_discussion": digest.community_discussion,
+            "translated_title": digest.translated_title,
         },
-    })
+    }, language)
 
 
 async def _bootstrap(store: PostStore, language: str | None) -> None:
@@ -65,13 +66,14 @@ def main() -> None:
 
     # Pre-populate from cache
     for entry in store.entries:
-        cached = cache.get(entry.post.id)
+        cached = cache.get(entry.post.id, args.language)
         if cached and "digest" in cached:
             d = cached["digest"]
             store.mark_cached(entry.post.id, Digest(
                 summary=d.get("summary", ""),
                 skeptical_view=d.get("skeptical_view", ""),
                 community_discussion=d.get("community_discussion", ""),
+                translated_title=d.get("translated_title", ""),
             ))
 
     app = HNDigestApp(store)

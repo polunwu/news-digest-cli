@@ -18,12 +18,17 @@ _STATUS_ICON = {
 
 def _entry_label(entry: PostEntry) -> str:
     icon = _STATUS_ICON[entry.status]
-    return f"{icon} {entry.post.title}"
+    title = entry.post.title
+    if entry.digest and entry.digest.translated_title:
+        title = f"{title}  [{entry.digest.translated_title}]"
+    return f"{icon} {title}"
 
 
 class DetailScreen(Screen):
     BINDINGS = [
-        Binding("escape,q", "app.pop_screen", "Back"),
+        Binding("escape", "app.pop_screen", "Back", show=False),
+        Binding("q", "app.pop_screen", "Back", show=False),
+        Binding("left", "app.pop_screen", "Back"),
         Binding("o", "open_url", "Open in browser"),
     ]
 
@@ -47,7 +52,10 @@ class DetailScreen(Screen):
 
     def _build_md(self) -> str:
         e = self._entry
-        lines = [f"# {e.post.title}", f"Score: {e.post.score}  |  {e.post.url}", ""]
+        lines = [f"# {e.post.title}"]
+        if e.digest and e.digest.translated_title:
+            lines.append(f"_{e.digest.translated_title}_")
+        lines += [f"Score: {e.post.score}  |  {e.post.url}", ""]
         if e.digest:
             lines += [
                 "## Summary", e.digest.summary, "",
@@ -64,9 +72,13 @@ class DetailScreen(Screen):
 
 class ListScreen(Screen):
     BINDINGS = [
-        Binding("q", "app.quit", "Quit"),
-        Binding("j,down", "move_down", "Down", show=False),
-        Binding("k,up", "move_up", "Up", show=False),
+        Binding("q", "app.quit", "Quit", priority=True),
+        Binding("j", "move_down", "j/↓ Down", show=False),
+        Binding("down", "move_down", "↓"),
+        Binding("k", "move_up", "k/↑ Up", show=False),
+        Binding("up", "move_up", "↑"),
+        Binding("enter", "open_detail", "Open", show=False),
+        Binding("right", "open_detail", "→ Open"),
     ]
 
     def __init__(self, store: PostStore) -> None:
@@ -90,6 +102,9 @@ class ListScreen(Screen):
         item.query_one(Label).update(_entry_label(entry))
 
     def on_list_view_selected(self, event: ListView.Selected) -> None:
+        self.action_open_detail()
+
+    def action_open_detail(self) -> None:
         index = self.query_one("#post-list", ListView).index
         if index is not None:
             entry = self._store.entries[index]

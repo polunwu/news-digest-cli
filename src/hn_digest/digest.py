@@ -22,19 +22,37 @@ Reply in this JSON format:
 }
 """
 
+SYSTEM_PROMPT_TRANSLATED = """\
+You are a sharp technology analyst reading Hacker News. Given a post and its top comments, produce a digest with exactly three sections:
+
+1. **Summary** — What the post is about and why it matters (2-4 sentences).
+2. **Skeptical View** — Key weaknesses, assumptions, or counterpoints worth considering (2-4 sentences).
+3. **Community Discussion** — What the commenters are debating or highlighting (2-4 sentences).
+
+Also translate the post title into the target language.
+
+Reply in this JSON format:
+{
+  "translated_title": "...",
+  "summary": "...",
+  "skeptical_view": "...",
+  "community_discussion": "..."
+}
+"""
+
 
 @dataclass
 class Digest:
     summary: str
     skeptical_view: str
     community_discussion: str
+    translated_title: str = ""
 
 
 def _build_system_prompt(language: str | None) -> str:
-    prompt = SYSTEM_PROMPT
     if language:
-        prompt += f"\nRespond in {language}."
-    return prompt
+        return SYSTEM_PROMPT_TRANSLATED + f"\nRespond in {language}."
+    return SYSTEM_PROMPT
 
 
 def _build_user_content(post: Post) -> str:
@@ -65,4 +83,5 @@ async def generate_digest(post: Post, language: str | None = None) -> Digest:
         summary=data.get("summary", ""),
         skeptical_view=data.get("skeptical_view", ""),
         community_discussion=data.get("community_discussion", ""),
+        translated_title=data.get("translated_title", ""),
     )
