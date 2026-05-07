@@ -72,11 +72,13 @@ async def fetch_top_posts() -> list[Post]:
         best_ids: list[int] = await _get(client, "/beststories.json")
 
         posts: list[Post] = []
-        for post_id in best_ids:
+        for i, post_id in enumerate(best_ids, 1):
             if len(posts) >= MAX_POSTS:
                 break
+            print(f"\rFetching posts... {len(posts)}/{MAX_POSTS} (checking #{i})", end="", flush=True)
             post = await _fetch_post(client, post_id)
             if post and post.time >= cutoff:
                 posts.append(post)
 
+    print(f"\rFetched {len(posts)} posts.{' ' * 30}")
     return posts
